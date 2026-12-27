@@ -29,9 +29,9 @@
   };
   /* Picture safety net: if a file in /images is missing, use the built-in copy. */
   function imgFallback(img){
-    var n = img.getAttribute("src");
-    if (window.EMBED && window.EMBED[n]) { img.onerror = null; img.src = window.EMBED[n]; }
-    else if (!window.EMBED) document.addEventListener("DOMContentLoaded", function(){ imgFallback(img); }, {once:true});
+    var n = img.getAttribute("src"), e = window.EMBED;
+    if (e && e[n]){ img.onerror = null; img.src = e[n]; }
+    else if (!e && document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ imgFallback(img); }, {once:true});
   }
 </script>
 
@@ -195,6 +195,21 @@ section{padding:var(--pad) 0}
 .lb .x{top:calc(14px + env(safe-area-inset-top,0px)); right:14px} .lb .p{left:14px; bottom:calc(16px + env(safe-area-inset-bottom,0px))} .lb .n{right:14px; bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .lb p{position:absolute; bottom:calc(28px + env(safe-area-inset-bottom,0px)); left:70px; right:70px; text-align:center; color:var(--ivory); font-size:.85rem}
 
+/* ---------- 5b. CONCEPT-TO-FINISHED SLIDER ---------- */
+.morph{text-align:center}
+.morph h2{font-size:clamp(1.9rem,7vw,3rem)}
+.morph .lead{margin-inline:auto; max-width:28rem}
+.cmp{--p:50; position:relative; max-width:940px; margin:16px auto 0; aspect-ratio:4/3; border-radius:var(--r); overflow:hidden; background:var(--black); user-select:none}
+.cmp img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.cmp .before{position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--p) * 1%) 0 0)}
+.cmp .line{position:absolute; top:0; bottom:0; left:calc(var(--p) * 1%); width:2px; margin-left:-1px; background:var(--ivory); box-shadow:0 0 0 1px rgba(21,20,17,.25); pointer-events:none}
+.knob{position:absolute; top:50%; left:calc(var(--p) * 1%); width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; background:var(--ivory); color:var(--black); display:grid; place-items:center; box-shadow:0 6px 20px rgba(0,0,0,.35); pointer-events:none}
+.tag{position:absolute; bottom:12px; padding:6px 12px; border-radius:999px; background:rgba(21,20,17,.72); color:#fff; font:700 .66rem var(--sans); letter-spacing:.14em; text-transform:uppercase; pointer-events:none}
+.tag.l{left:12px} .tag.r{right:12px}
+.cmp input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; -webkit-appearance:none; appearance:none}
+.cmp:focus-within{outline:2px solid var(--gold); outline-offset:3px}
+@media (min-width:768px){ .cmp{aspect-ratio:3/2} .tag{bottom:16px; font-size:.72rem} .tag.l{left:16px} .tag.r{right:16px} }
+
 /* ---------- 6. DESIGN PHILOSOPHY (split) ---------- */
 .philo{padding:0; display:grid; background:var(--black); color:var(--ivory)}
 .philo .txt{padding:44px 20px 34px}
@@ -247,6 +262,7 @@ footer .brand{color:var(--black); font-size:.8rem} footer .brand span{border-col
 footer small{display:block; margin-top:10px; padding-top:14px; border-top:1px solid rgba(21,20,17,.18); text-align:center; color:var(--muted); font-size:.8rem}
 .wa{position:fixed; z-index:45; right:14px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); min-height:52px; padding:0 20px; display:inline-flex; align-items:center; border-radius:999px; background:#25D366; color:#0b2e17; font:700 .9rem var(--sans); text-decoration:none; box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .wa[hidden]{display:none}
+body.has-wa footer{padding-bottom:76px}
 
 /* ---------- 10. MOTION (selective) ---------- */
 @keyframes rise{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
@@ -367,6 +383,24 @@ footer small{display:block; margin-top:10px; padding-top:14px; border-top:1px so
     </div>
   </div>
 </section>
+<!-- ================= 5b. BEFORE / AFTER SLIDER =================
+     To use real photos: save them as images/transform-before.webp and images/transform-after.webp
+     (same file names, 4:3 shape works best) and upload them to the images folder. -->
+<section class="morph" id="transform">
+  <div class="wrap">
+    <p class="eb c">Transformation</p>
+    <h2 data-split>From concept to <em>finished</em> space.</h2>
+    <p class="lead rv">Drag the line to watch a design idea take shape, from a simple sketch to the finished room.</p>
+    <div class="cmp rv" id="cmp" role="group" aria-label="Before and after slider">
+      <img class="after" src="images/transform-after.webp" alt="After: finished bedroom with a timber bed, olive throw and leaf art prints" width="800" height="600" loading="lazy" onerror="imgFallback(this)">
+      <div class="before"><img src="images/transform-before.webp" alt="Before: pencil sketch of the same bedroom" width="800" height="600" loading="lazy" onerror="imgFallback(this)"></div>
+      <span class="line"></span>
+      <span class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="tag l">Concept sketch</span><span class="tag r">Finished visual</span>
+      <input type="range" min="0" max="100" value="100" aria-label="Slide to compare the sketch and the finished room">
+    </div>
+  </div>
+</section>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button class="x" id="lbX" aria-label="Close">&times;</button>
   <img id="lbImg" alt="" width="4" height="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
@@ -434,7 +468,7 @@ footer small{display:block; margin-top:10px; padding-top:14px; border-top:1px so
   if (SITE.whatsapp){
     var wa = "https://wa.me/" + SITE.whatsapp + "?text=" + encodeURIComponent("Hello Patliputra Interior, I would like to discuss my space.");
     q('[data-action="whatsapp"]').forEach(function(a){ a.href = wa; });
-    var f = document.getElementById("waFloat"); f.href = wa; f.target = "_blank"; f.rel = "noopener"; f.hidden = false;
+    var f = document.getElementById("waFloat"); f.href = wa; f.target = "_blank"; f.rel = "noopener"; f.hidden = false; document.body.classList.add("has-wa");
   }
   if (SITE.phone){ q('[data-action="call"]').forEach(function(a){ a.href = "tel:+" + SITE.phone; a.removeAttribute("target"); }); info.innerHTML += '<br><a href="tel:+' + SITE.phone + '">+' + SITE.phone + '</a>'; }
   if (SITE.address) info.innerHTML = "Interior Design<br>" + SITE.address.replace(/[<>&]/g, "");
@@ -499,7 +533,7 @@ footer small{display:block; margin-top:10px; padding-top:14px; border-top:1px so
     img.src = s.currentSrc || s.src; img.alt = s.alt;
     cap.textContent = shots[i].querySelector(".cap").textContent + "  ·  " + (i + 1) + " / " + shots.length;
   }
-  function open(n, b){ last = b; show(n); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; btns[0].focus(); }
+  function open(n, b){ last = b; show(n); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; setTimeout(function(){ btns[0].focus(); }, 60); }
   function shut(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (last) last.focus(); }
   shots.forEach(function(b, n){ b.onclick = function(){ open(n, b); }; });
   btns[0].onclick = shut;
@@ -518,6 +552,23 @@ footer small{display:block; margin-top:10px; padding-top:14px; border-top:1px so
   var c = document.querySelector(".cards"), bar = document.getElementById("cbar");
   function prog(){ var m = c.scrollWidth - c.clientWidth; bar.style.transform = "translateX(" + ((m > 0 ? c.scrollLeft / m : 0) * 200) + "%)"; }
   c.addEventListener("scroll", prog, {passive:true}); prog();
+})();
+
+/* ---------- Before / after slider (drag, tap or arrow keys; sweeps once when it scrolls into view) ---------- */
+(function(){
+  var box = document.getElementById("cmp"), range = box.querySelector("input"), raf,
+      still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function set(v){ box.style.setProperty("--p", v); range.value = v; }
+  function stop(){ cancelAnimationFrame(raf); }
+  function sweep(from, to, ms){
+    if (still){ set(to); return; }
+    var t0 = performance.now();
+    (function f(t){ var k = Math.min(1, (t - t0) / ms); set(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(f); })(t0);
+  }
+  range.addEventListener("input", function(){ stop(); box.style.setProperty("--p", range.value); });
+  range.addEventListener("pointerdown", stop);
+  set(100);
+  new IntersectionObserver(function(e, o){ if (e[0].isIntersecting){ sweep(100, 50, 1800); o.disconnect(); } }, {threshold:.5}).observe(box);
 })();
 
 /* ---------- Text split into words, reveal on scroll, gentle parallax ---------- */
